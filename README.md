@@ -17,7 +17,7 @@ Four classical models applied to the [Neural Latents Benchmark '21](https://arxi
 
 **Among the four classical baselines, GRU-v1 wins the primary metric** and GPFA wins velocity decoding; GRU-v2 gets a lower training loss than v1 (val Poisson-NLL 0.0344 vs 0.0370) but a worse co-bps — lower loss doesn't translate to better held-out-neuron rate quality.
 
-**A transformer beats all four on both metrics at once** (+35% co-bps over GRU-v1), breaking the smoothness-vs-sharpness trade-off the classical models sit on. A causal (streaming) variant costs ~14% co-bps but still tops every classical baseline. Details, a foundation-model (NDT3) comparison on the live FALCON benchmark, and reproduction commands are in **[EXTENSION.md](EXTENSION.md)**. **[TOKENS.md](TOKENS.md)** discretizes the population state into 256 learned tokens: the token model is the best causal model here, and the controls trace the gain to training on the tokenizer's prototype rates rather than on raw counts. **[DISTILL.md](DISTILL.md)** applies that prototype distillation to the masked transformer: +0.016 co-bps on MC_Maze and +0.025 on MC_RTT, while self-distillation and smoothed-count targets hurt (3-seed means).
+**A transformer beats all four on both metrics at once** (+35% co-bps over GRU-v1), breaking the smoothness-vs-sharpness trade-off the classical models sit on. A causal (streaming) variant costs ~14% co-bps but still tops every classical baseline. Details, a foundation-model (NDT3) comparison on the live FALCON benchmark, and reproduction commands are in **[EXTENSION.md](EXTENSION.md)**. **[TOKENS.md](TOKENS.md)** discretizes the population state into 256 learned tokens: the token model is the best causal model here, and the controls trace the gain to training on the tokenizer's prototype rates rather than on raw counts. **[DISTILL.md](DISTILL.md)** applies that prototype distillation to the masked transformer and scores it on the now-public test split: +0.018 co-bps on MC_RTT, +0.005 on full MC_Maze but +0.020 to +0.023 with 25-50% of the trials, and about +0.05 vel R² or more throughout, while self-distillation and smoothed-count targets hurt (3-seed means).
 
 ![Trial-averaged predicted rate for a sample heldout neuron, all four models](figs/rates_sample_neuron.png)
 
@@ -130,10 +130,10 @@ data/               # (gitignored) DANDI NWB downloads + baked tensor npz
 outputs/            # (gitignored) rate h5s produced by each runner
 figs/               # figures (committed)
 make_fig_rates.py   # generate figs/rates_sample_neuron.png from outputs/*.h5
-eval_all_mt.py      # score transformer / token / HMM outputs/*.h5 against val targets (NLB_DATASET)
+eval_all_mt.py      # score transformer / token / HMM outputs/*.h5 against val or test targets (NLB_DATASET, NLB_PHASE)
 EXTENSION.md        # transformers on MC_Maze + FALCON/NDT3 foundation-model write-up
 TOKENS.md           # spike tokens + CE-vs-Poisson ablation + Poisson HMM on MC_Maze
-DISTILL.md          # prototype distillation on the masked transformer, MC_Maze + MC_RTT
+DISTILL.md          # prototype distillation on the masked transformer, MC_Maze + MC_RTT, test split
 results/            # eval_all_mt.py score dumps behind DISTILL.md
 requirements.txt
 ```

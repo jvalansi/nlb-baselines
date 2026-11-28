@@ -38,9 +38,8 @@ from scipy.ndimage import gaussian_filter1d
 import torch
 import torch.nn as nn
 
-from nlb_dataset import DATASET_NAME
+from nlb_dataset import DATASET_NAME, FRAC_TAG, NPZ_SUFFIX, PHASE, subsample
 BIN_SIZE_MS = 5
-PHASE = "val"
 BINSUF = "" if BIN_SIZE_MS == 5 else f"_{BIN_SIZE_MS}"
 OUTPUT_KEY = DATASET_NAME + BINSUF
 
@@ -73,8 +72,8 @@ if TARGET not in ("counts", "self", "smooth"):
     raise ValueError(f"unknown MT_TARGET {TARGET}")
 TARGET_TAG = {"counts": "", "self": "_self", "smooth": f"_smooth{SMOOTH_MS:g}"}[TARGET]
 
-NPZPATH = Path(__file__).resolve().parents[1] / "data" / f"{DATASET_NAME}_{BIN_SIZE_MS}ms.npz"
-SAVEPATH = Path(__file__).resolve().parents[1] / "outputs" / f"{OUTPUT_KEY}_mt_{CONFIG}{TARGET_TAG}{'' if TORCH_SEED == 0 else f'_s{TORCH_SEED}'}_output_{PHASE}.h5"
+NPZPATH = Path(__file__).resolve().parents[1] / "data" / f"{DATASET_NAME}_{BIN_SIZE_MS}ms{NPZ_SUFFIX}.npz"
+SAVEPATH = Path(__file__).resolve().parents[1] / "outputs" / f"{OUTPUT_KEY}_mt_{CONFIG}{TARGET_TAG}{'' if TORCH_SEED == 0 else f'_s{TORCH_SEED}'}{FRAC_TAG}_output_{PHASE}.h5"
 
 
 class MaskedTransformer(nn.Module):
@@ -121,8 +120,8 @@ def main():
 
     perm = np.random.permutation(n_train)
     n_val = int(round(n_train * VAL_SPLIT))
-    val_idx = perm[:n_val]
-    tr_idx = perm[n_val:]
+    val_idx = subsample(perm[:n_val])
+    tr_idx = subsample(perm[n_val:])
     x_tr = torch.from_numpy(x_train[tr_idx]).to(device)
     y_tr = torch.from_numpy(y_train[tr_idx]).to(device)
     x_val = torch.from_numpy(x_train[val_idx]).to(device)

@@ -1,0 +1,20 @@
+== mc_rtt
+Found 15 h5 files
+config             co-bps    vel R2
+-------------------------------------
+mt_v4              0.1486    0.3842
+mt_v4_s1           0.1482    0.3635
+mt_v4_s2           0.1550    0.3649
+mt_v4_self         0.1359    0.3715
+mt_v4_self_s1      0.1237    0.3781
+mt_v4_self_s2      0.1257    0.3941
+vq_cont_k256_aekmeans    0.1465    0.3486
+vq_cont_k256_aekmeans_s1    0.1502    0.3652
+vq_cont_k256_aekmeans_s2    0.1490    0.3749
+vq_dist_ae_mt_k256_aekmeans    0.1527    0.4379
+vq_dist_ae_mt_k256_aekmeans_s1    0.1578    0.4653
+vq_dist_ae_mt_k256_aekmeans_s2    0.1526    0.4336
+vq_dist_mu_mt_k256_aekmeans    0.1665    0.4669
+vq_dist_mu_mt_k256_aekmeans_s1    0.1731    0.4769
+vq_dist_mu_mt_k256_aekmeans_s2    0.1673    0.4682
+

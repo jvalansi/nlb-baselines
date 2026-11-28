@@ -1,4 +1,4 @@
-"""Codebook (VQ) spike tokens + autoregressive transformer for MC_Maze val.
+"""Codebook (VQ) spike tokens + autoregressive transformer for NLB_DATASET / NLB_PHASE (default MC_Maze val).
 
 Question: what does forcing each 5 ms population state through one of K
 prototypes cost on co-bps / vel R², against the continuous AR transformer
@@ -63,9 +63,8 @@ from run_ar_transformer_mc_maze import (
 )
 from run_masked_transformer_mc_maze import CONFIGS as MT_CONFIGS, MaskedTransformer
 
-from nlb_dataset import DATASET_NAME
+from nlb_dataset import DATASET_NAME, FRAC_TAG, NPZ_SUFFIX, PHASE, TRAIN_FRAC, subsample
 BIN_SIZE_MS = 5
-PHASE = "val"
 OUTPUT_KEY = DATASET_NAME
 VAL_SPLIT = 0.1
 SEED = 0  # val split
@@ -91,7 +90,7 @@ DEAD_HITS = 1.0  # EMA hits/batch below which a code is restarted from a random 
 
 DIR = Path(__file__).resolve().parents[1] / "outputs"
 DIR.mkdir(exist_ok=True)
-NPZPATH = DIR.parent / "data" / f"{DATASET_NAME}_{BIN_SIZE_MS}ms.npz"
+NPZPATH = DIR.parent / "data" / f"{DATASET_NAME}_{BIN_SIZE_MS}ms{NPZ_SUFFIX}.npz"
 
 
 def causal_ema(x, tau_ms):
@@ -281,6 +280,7 @@ def logits_of(model, x):
 
 
 def write_h5(path, train_rates, eval_rates, n_heldin):
+    path = path.with_name(path.name.replace("_output_", f"{FRAC_TAG}_output_"))
     with h5py.File(path, "w") as f:
         g = f.create_group(OUTPUT_KEY)
         g.create_dataset("train_rates_heldin", data=train_rates[:, :, :n_heldin])
@@ -442,6 +442,8 @@ def train_mt_student(mode, x_all, target, y_all, tr_idx, val_idx, x_eval, device
 
 
 def main():
+    if TRAIN_FRAC != 1 and TOKENIZER != "aekmeans":  # subsampling covers the aekmeans teacher fit only
+        raise ValueError("NLB_TRAIN_FRAC < 1 needs VQ_TOKENIZER=aekmeans")
     np.random.seed(SEED)
     torch.manual_seed(TORCH_SEED)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -457,7 +459,7 @@ def main():
     # Same val split as the AR baseline (same seed, same call order).
     perm = np.random.permutation(n_train)
     n_val = int(round(n_train * VAL_SPLIT))
-    val_idx, tr_idx = torch.from_numpy(perm[:n_val]).to(device), torch.from_numpy(perm[n_val:]).to(device)
+    val_idx, tr_idx = (torch.from_numpy(subsample(a)).to(device) for a in (perm[:n_val], perm[n_val:]))
 
     f_train = causal_ema(x_train, TAU_MS)
     f_eval = causal_ema(x_eval, TAU_MS)
@@ -492,7 +494,9 @@ def main():
             cont = {n: v.cpu().numpy() for n, v in cont.items()}
             write_h5(DIR / f"{OUTPUT_KEY}_vq_cont_k{K}_aekmeans{'' if CONFIG == 'v1' else '_' + CONFIG}{'' if TORCH_SEED == 0 else f'_s{TORCH_SEED}'}_output_{PHASE}.h5", cont["tr"], cont["ev"], n_heldin)
             del ae, cont
-            cent = kmeans(h_tr, K, KMEANS_ITERS, device)
+            # k-means on the model's own train+val trials only (matters when NLB_TRAIN_FRAC < 1).
+            fit_h = h_tr if TRAIN_FRAC == 1 else h_tr.reshape(n_train, T, CODE_DIM)[torch.cat([tr_idx, val_idx])].reshape(-1, CODE_DIM)
+            cent = kmeans(fit_h, K, KMEANS_ITERS, device)
             z_train = assign(h_tr, cent).reshape(n_train, T)
             z_eval = assign(h_ev, cent).reshape(len(x_eval), T)
             mu = prototype_rates(z_train[tr_idx].reshape(-1), yt[tr_idx].reshape(-1, yt.shape[2]), K, ALPHA)  # tr_idx only: val trials must not leak into mu
