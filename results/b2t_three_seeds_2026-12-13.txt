@@ -1,0 +1,24 @@
+# Brain-to-Text '25: three paired seeds, best avg val PER from each run's training_log (extracted 2026-12-13)
+seed  baseline  own-labels  consensus
+1 0.10217 0.10024 0.09765
+2 0.10060 0.09799 0.09661
+3 0.10043 0.10086 0.09642
+baseline: mean 0.10107 std 0.00096
+own-labels: mean 0.09970 std 0.00151
+consensus: mean 0.09689 std 0.00066
+own-labels - baseline: mean -0.00137 std 0.00160 per-seed [-0.00193, -0.00261, 0.00043]
+consensus - baseline: mean -0.00417 std 0.00030 per-seed [-0.00452, -0.00399, -0.00401]
+consensus - own-labels: mean -0.00280 std 0.00154 per-seed [-0.00259, -0.00138, -0.00444]
+relative gain consensus: 0.0413 own-labels: 0.0136
+pseudo_s2_t1-2-3-4-5_b120000 pseudo_trials 1450 skipped 0 val consensus 0.09226 identical 302
+pseudo_s2_t2_b120000 pseudo_trials 1450 skipped 0 val consensus 0.10072 identical 1450
+pseudo_s3_t1-2-3-4-5_b120000 pseudo_trials 1450 skipped 0 val consensus 0.09226 identical 302
+pseudo_s3_t3_b120000 pseudo_trials 1450 skipped 0 val consensus 0.10033 identical 1450
+
+# Val WER (1gram LM + OPT rescoring, upstream evaluate_model.py), from the eval run logs
+baseline_s10 21.98% | baseline_s1 21.61% | consensus student s1 20.70%
+
+# Kaggle late submissions (ref, description, public WER, private WER)
+59801695 | "official RNN baseline seed 1 120k batches ... | public 0.21181 | private 0.21876
+59785098 | "consensus pseudo-label student seed 1 (train + 1450 test trials labeled by 5-teacher consensus) 1gram+OPT" ... | public 0.21454 | private 0.22928
+59626845 | "official RNN baseline seed 10 92k batches ... | public 0.21939 | private 0.22269

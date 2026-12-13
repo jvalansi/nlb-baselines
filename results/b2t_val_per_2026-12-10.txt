@@ -1,0 +1,10 @@
+# Brain-to-Text '25 val PER, extracted 2026-12-11 from $B2T_VENDOR/data/runs/*/training_log
+baseline_s1: 2026-12-01 13:22:09,166: Best avg val PER achieved: 0.10217
+baseline_s2: 2026-12-01 13:24:08,239: Best avg val PER achieved: 0.10060
+baseline_s3: 2026-12-01 13:25:23,354: Best avg val PER achieved: 0.10043
+baseline_s4: 2026-12-01 13:26:18,204: Best avg val PER achieved: 0.10227
+baseline_s5: 2026-12-01 13:27:19,192: Best avg val PER achieved: 0.10089
+baseline_s10 (killed at ~94k of 120k batches): 2026-11-29 12:59:41,455: New best test PER 0.1031 --> 0.1023
+ensemble: 2026-12-10 00:46:34,631: ensemble of 5 val PER: 0.10420
+distill_s1_t1-2-3-4-5_l1: 2026-12-10 18:48:51,853: Best avg val PER achieved: 0.10603
+pseudo_s1_t1-2-3-4-5 (train + 1450 consensus-labeled test trials): 2026-12-12 08:22:10,177: Best avg val PER achieved: 0.09765
